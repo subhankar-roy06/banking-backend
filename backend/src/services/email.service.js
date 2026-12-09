@@ -1,7 +1,8 @@
 require('dotenv').config();
 const nodemailer = require('nodemailer');
 
-const transporter = nodemailer.createTransport({
+const emailEnabled = process.env.EMAIL_ENABLED !== 'false';
+const transporter = emailEnabled ? nodemailer.createTransport({
     service: 'gmail',
     auth: {
     type: 'OAuth2',
@@ -10,20 +11,27 @@ const transporter = nodemailer.createTransport({
     clientSecret: process.env.CLIENT_SECRET,
     refreshToken: process.env.REFRESH_TOKEN,
     },
-});
+}) : null;
 
-// Verify the connection configuration
-transporter.verify((error, success) => {
-    if (error) {
-    console.error('Error connecting to email server:', error);
-    } else {
-    console.log('Email server is ready to send messages');
-    }
-});
+if (transporter) {
+    transporter.verify((error) => {
+        if (error) {
+        console.error('Error connecting to email server:', error);
+        } else {
+        console.log('Email server is ready to send messages');
+        }
+    });
+} else {
+    console.log('Email sending is disabled via EMAIL_ENABLED=false');
+}
 
 
 // Function to send email
 const sendEmail = async (to, subject, text, html) => {
+    if (!emailEnabled) {
+      return;
+    }
+
     try {
     const info = await transporter.sendMail({
       from: `"backend-ledger" <${process.env.EMAIL_USER}>`, // sender address

@@ -1,6 +1,7 @@
 const userModel = require('../models/user.model')
 const jwt = require('jsonwebtoken')
-const cookieParser  = require('cookie-parser')
+const cookieParser = require('cookie-parser')
+const emailServices = require("../services/email.service")
 /*
     - user register Controller
     - POST /api/auth/register
@@ -34,11 +35,13 @@ async function userRegisterController(req, res){
         },
         token
     })
+
+    await emailServices.sendRegistrationEmail(user.email,user.name)
 }
 
 async function userLoginController(req , res) {
     const {email,password} = req.body
-    
+
     const user = await userModel.findOne({ email }).select('+password')
 
     if(!user){
@@ -72,11 +75,12 @@ async function userLoginController(req , res) {
 
 
 }
-    
+
 
 module.exports = {
     userRegisterController,
     userLoginController
+
 }
 
 
@@ -104,4 +108,3 @@ module.exports = {
 //         token
 //     })
 // }
-
