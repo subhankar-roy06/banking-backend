@@ -3,9 +3,13 @@ const authMiddleware = require('../middleware/auth.middleware')
 const accountController = require('../controllers/account.controller')
 
 
-const router = express.router()
+const router = express.Router()
 
-router.post ("/",authMiddleware.authMiddleware,accountController.createAccountController)
+router.post("/", authMiddleware.authMiddleware, accountController.createAccountController)
+
+
+// router.get("/", authMiddleware.authMiddleware, accountController.getUserAccountsController)
+
 
 
 module.exports = router
