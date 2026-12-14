@@ -3,7 +3,7 @@ const ledgerModel = require('../models/ledger.model')
 const accountModel = requier('../models/account.model')
 const userModel = require('../models/user.model')
 const emailService = require('../services/email.service')
-
+const mongoose = require('mongoose')
 
 
 async function createTransaction(req, res) {
@@ -64,9 +64,67 @@ async function createTransaction(req, res) {
   */
   if (fromUserAccount.status !== "ACTIVE" || toUserAccount.status !== "ACTIVE") {
     return res.status(400).json({
-      message: "fromAccount and toAccount both must be ACTIVE to continue the tr
-      "
+      message:"fromAccount and toAccount both must be ACTIVE to continue the transaction"
     })
   }
 
+  /*
+  -4.Derive Sender balance from ledger
+  */
+  const balance = await fromUserAccount.getBalance()
+  if (balance < amount) {
+    return res.status(400).json({
+      message:`insufficient balance . current balance is ${balance}.Requested amount is ${amount}`
+    })
+  }
+
+  /**
+  * 5. Create transaction (PENDING)
+  */
+  const session = await mongoose.startSession()
+  session.startTransaction()
+  const transaction = await transactionModel.create({
+    fromAccount,
+    toAccount,
+    amount,
+    idempotencyKey,
+    status:"PENDING"
+  }, { session })
+
+
+  const debitLedgerEntry = await ledgerModel.create({
+    account: fromAccount,
+    amount: amount,
+    transaction: transaction._id,
+    type:"DEBIT"
+  },{session})
+
+
+  const creditLedgerEntry = await ledgerModel.create({
+    account: toAccount,
+    amount: amount,
+    transaction: transaction._id,
+    type:"CREDIT"
+  },{session})
+
+  transaction.status = "COMPLETED"
+  await transaction.save({ session })
+
+  await session.commitTransaction()
+  session.endSession()
+
+
+  await emailService.sendTransactionEmail(req.user.email, req.user.name, amount, toAccount)
+  return res.status(201).json({
+    message: "Transaction completed successfully",
+    transaction: transaction
+  })
+
+
+
+
+}
+
+module.exports = {
+  createTransaction
 }
