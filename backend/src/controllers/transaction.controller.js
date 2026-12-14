@@ -1,0 +1,72 @@
+const transactionModel = require('../models/transaction.model')
+const ledgerModel = require('../models/ledger.model')
+const accountModel = requier('../models/account.model')
+const userModel = require('../models/user.model')
+const emailService = require('../services/email.service')
+
+
+
+async function createTransaction(req, res) {
+  /*
+  -1.validate request
+  */
+  const { fromAccount, toAccount, status, amount, idempotencyKey } = req.body
+  if (!fromAccount || toAccount || amount || idempotencyKey) {
+    res.status(400).json({
+      message: "fromAccount,toAccount,amount,idempotencyKeys are required",
+      status:"Failed"
+    })
+  }
+  const fromUserAccount = await accountModel.findOne({
+    _id: fromAccount,
+  })
+  const toUserAccount = await accountModel.findOne({
+    _id:toAccount,
+  })
+  if (!fromUserAccount || !toUserAccount) {
+    return res.status(400).json({
+      message:"Invalid fromAccount or toAccount"
+    })
+  }
+
+  /*
+  -2. validate idempotency Key
+  */
+
+  const isTransactionAlreadyExists = await transactionModel.findOne({
+    idempotencyKey:idempotencyKey
+  })
+  if (isTransactionAlreadyExists) {
+    if (isTransactionAlreadyExists.status === "COMPLETED") {
+      return res.status(200).json({
+        message: "Transaction Already Exists",
+        transaction:isTransactionAlreadyExists
+      })
+    }
+    if (isTransactionAlreadyExists === "PENDING") {
+      return res.status(200).json({
+        message:"Transaction PENDING"
+      })
+    }
+    if (isTransactionAlreadyExists === "FAILED") {
+      return res.status(500).json({
+        message:"Transaction Failed,Please retry"
+      })
+    }
+    if (isTransactionAlreadyExists === "REVERSED") {
+      return res.status(500).json({
+        message:"Transaction REVERSED,Please retry"
+      })
+    }
+  }
+  /*
+  -3. CHECK ACCOUNT status
+  */
+  if (fromUserAccount.status !== "ACTIVE" || toUserAccount.status !== "ACTIVE") {
+    return res.status(400).json({
+      message: "fromAccount and toAccount both must be ACTIVE to continue the tr
+      "
+    })
+  }
+
+}
