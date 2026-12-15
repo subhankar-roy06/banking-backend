@@ -139,7 +139,6 @@ async function createinitialFundsTransaction(req, res) {
   }
 
   const fromUserAccount = await accountModel.findOne({
-    systemUser:true,
     user:req.user._id
   })
   if (!fromUserAccount) {
@@ -155,7 +154,7 @@ async function createinitialFundsTransaction(req, res) {
 
 
 
-  const transaction = new transactionModel([{
+  const [transaction] = new transactionModel([{
       fromAccount: fromUserAccount._id,
       toAccount,
       amount,
