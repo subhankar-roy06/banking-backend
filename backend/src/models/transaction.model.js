@@ -14,7 +14,7 @@ const transactionSchema = new mongoose.Schema({
     index:true
   },
   status: {
-    types: String,
+    type: String,
     enum: {
       values: ["PENDING", "COMPLETED", "FAILED", "REVERSED"],
       message:"Status can be either PENDING,COMPLETED,FAILED or REVERSED"
@@ -22,7 +22,7 @@ const transactionSchema = new mongoose.Schema({
     default:"PENDING"
   },
   amount: {
-    type: number,
+    type: Number,
     required: [true, "Amount is required for creating a transaction"],
     min:[0,"Transaction amount cannot be negative"]
   },
@@ -35,3 +35,7 @@ const transactionSchema = new mongoose.Schema({
 }, {
   timestamps:true
 })
+
+const transactionModel = mongoose.model("transaction",transactionSchema)
+
+module.exports = transactionModel

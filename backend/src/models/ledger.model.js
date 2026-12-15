@@ -1,4 +1,4 @@
-const mongoose = required('mongoose')
+const mongoose = require('mongoose')
 
 const ledgerSchema = new mongoose.Schema({
   account: {
@@ -9,7 +9,7 @@ const ledgerSchema = new mongoose.Schema({
     immutable:true
   },
   amount: {
-    type: number,
+    type:Number,
     required: [true, "amount is required for ledger to entry"],
     immutable:true
   },
@@ -40,3 +40,11 @@ ledgerSchema.pre('UpdateOne', preventLedgerModification);
 ledgerSchema.pre('DeleteOne', preventLedgerModification);
 ledgerSchema.pre('remove', preventLedgerModification);
 ledgerSchema.pre('DeleteMany', preventLedgerModification);
+ledgerSchema.pre('UpdateMany', preventLedgerModification);
+ledgerSchema.pre('findOneAndDelete', preventLedgerModification);
+ledgerSchema.pre('findOneAndReplace', preventLedgerModification);
+
+
+const ledgerModel = mongoose.model('ledger', ledgerSchema)
+
+module.exports = ledgerModel;
