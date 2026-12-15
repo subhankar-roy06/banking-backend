@@ -154,7 +154,7 @@ async function createinitialFundsTransaction(req, res) {
 
 
 
-  const [transaction] = new transactionModel([{
+  const [transaction] = await transactionModel.create([{
       fromAccount: fromUserAccount._id,
       toAccount,
       amount,
