@@ -10,9 +10,9 @@ async function createTransaction(req, res) {
   /*
   -1.validate request
   */
-  const { fromAccount, toAccount, status, amount, idempotencyKey } = req.body
-  if (!fromAccount || toAccount || amount || idempotencyKey) {
-    res.status(400).json({
+  const { fromAccount, toAccount, amount, idempotencyKey } = req.body
+  if (!fromAccount || !toAccount || !amount || !idempotencyKey) {
+    return res.status(400).json({
       message: "fromAccount,toAccount,amount,idempotencyKeys are required",
       status:"Failed"
     })
@@ -32,7 +32,6 @@ async function createTransaction(req, res) {
   /*
   -2. validate idempotency Key
   */
-
   const isTransactionAlreadyExists = await transactionModel.findOne({
     idempotencyKey:idempotencyKey
   })
@@ -43,17 +42,17 @@ async function createTransaction(req, res) {
         transaction:isTransactionAlreadyExists
       })
     }
-    if (isTransactionAlreadyExists === "PENDING") {
+    if (isTransactionAlreadyExists.status === "PENDING") {
       return res.status(200).json({
         message:"Transaction PENDING"
       })
     }
-    if (isTransactionAlreadyExists === "FAILED") {
+    if (isTransactionAlreadyExists.status === "FAILED") {
       return res.status(500).json({
         message:"Transaction Failed,Please retry"
       })
     }
-    if (isTransactionAlreadyExists === "REVERSED") {
+    if (isTransactionAlreadyExists.status  === "REVERSED") {
       return res.status(500).json({
         message:"Transaction REVERSED,Please retry"
       })
@@ -83,29 +82,29 @@ async function createTransaction(req, res) {
   */
   const session = await mongoose.startSession()
   session.startTransaction()
-  const transaction = await transactionModel.create({
+  const [transaction] = await transactionModel.create([{
     fromAccount,
     toAccount,
     amount,
     idempotencyKey,
     status:"PENDING"
-  }, { session })
+  }], { session })
 
 
-  const debitLedgerEntry = await ledgerModel.create({
+  const debitLedgerEntry = await ledgerModel.create([{
     account: fromAccount,
     amount: amount,
     transaction: transaction._id,
     type:"DEBIT"
-  },{session})
+  }],{session})
 
 
-  const creditLedgerEntry = await ledgerModel.create({
+  const creditLedgerEntry = await ledgerModel.create([{
     account: toAccount,
     amount: amount,
     transaction: transaction._id,
     type:"CREDIT"
-  },{session})
+  }],{session})
 
   transaction.status = "COMPLETED"
   await transaction.save({ session })
@@ -155,7 +154,7 @@ async function createinitialFundsTransaction(req, res) {
 
 
 
-  const [transaction] = new transactionModel([{
+    const [transaction] = await transactionModel.create([{
       fromAccount: fromUserAccount._id,
       toAccount,
       amount,

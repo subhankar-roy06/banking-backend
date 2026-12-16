@@ -36,11 +36,11 @@ async function preventLedgerModification() {
 }
 
 ledgerSchema.pre('findOneAndUpdate', preventLedgerModification);
-ledgerSchema.pre('UpdateOne', preventLedgerModification);
-ledgerSchema.pre('DeleteOne', preventLedgerModification);
+ledgerSchema.pre('updateOne', preventLedgerModification);
+ledgerSchema.pre('deleteOne', preventLedgerModification);
 ledgerSchema.pre('remove', preventLedgerModification);
-ledgerSchema.pre('DeleteMany', preventLedgerModification);
-ledgerSchema.pre('UpdateMany', preventLedgerModification);
+ledgerSchema.pre('deleteMany', preventLedgerModification);
+ledgerSchema.pre('updateMany', preventLedgerModification);
 ledgerSchema.pre('findOneAndDelete', preventLedgerModification);
 ledgerSchema.pre('findOneAndReplace', preventLedgerModification);
 
