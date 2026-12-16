@@ -12,7 +12,7 @@ const userSchema = mongoose.Schema({
     },
     name: {
         type: String,
-        required: [true, "name is required for account"]
+        required: [true, "name is required for Account"]
     },
     password: {
         type: String,
