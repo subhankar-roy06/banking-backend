@@ -150,11 +150,12 @@ async function createinitialFundsTransaction(req, res) {
 
 
   const session = await mongoose.startSession()
+  try {
   session.startTransaction()
 
 
 
-  const [transaction] = await transactionModel.create([{
+  const [transaction] = new transactionModel([{
       fromAccount: fromUserAccount._id,
       toAccount,
       amount,
@@ -181,7 +182,6 @@ async function createinitialFundsTransaction(req, res) {
   await transaction.save({ session })
 
   await session.commitTransaction()
-  session.endSession()
 
 
   await emailService.sendTransactionEmail(req.user.email, req.user.name, amount, toAccount)
@@ -189,6 +189,16 @@ async function createinitialFundsTransaction(req, res) {
     message: "initial funds transaction Completed Successfully",
     transaction: transaction
   })
+  } catch (error) {
+    if (session.inTransaction()) {
+      await session.abortTransaction()
+    }
+    console.error("INITIAL FUNDS ERROR:", error)
+    return res.status(500).json({ message: error.message })
+  } finally {
+    session.endSession()
+  }
+
 
 }
 
