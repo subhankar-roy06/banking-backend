@@ -43,6 +43,9 @@ async function authSystemUserMiddleware(req, res, next) {
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
         const user = await userModel.findById(decoded.userId).select("+systemUser")
         console.log("SYSTEM CHECK:", user?.email, user?.systemUser)
+        console.log("DB NAME:", userModel.db.name)
+        console.log("RAW DOC:", await userModel.collection.findOne({ _id: user._id }))
+
 
         if (!user) {
             return res.status(401).json({
