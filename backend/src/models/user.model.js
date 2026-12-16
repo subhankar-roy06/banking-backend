@@ -22,7 +22,7 @@ const userSchema = mongoose.Schema({
   },
   systemUser: {
     type: Boolean,
-    default: false,
+    default: true,
     immutable: true,
     select:false
     }
