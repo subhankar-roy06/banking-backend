@@ -10,6 +10,15 @@ async function authMiddleware(req, res, next) {
         })
     }
 
+  const isBlacklisted = await tokenBlackListModel.findOne({ token })
+  if (isBlacklisted) {
+    return res.status(401).json({
+      message:"Unauthorized token,token is invalid"
+    })
+  }
+
+
+
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
         const user = await userModel.findById(decoded.userId)
@@ -37,7 +46,14 @@ async function authSystemUserMiddleware(req, res, next) {
         return res.status(401).json({
             message: "Unauthorized access, token is missing"
         })
-    }
+  }
+
+    const isBlacklisted = await tokenBlackListModel.findOne({ token })
+    if (isBlacklisted) {
+      return res.status(401).json({
+        message:"Unauthorized token,token is invalid"
+      })
+  }
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
