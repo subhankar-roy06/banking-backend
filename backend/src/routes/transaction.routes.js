@@ -16,4 +16,6 @@ transactionRoutes.post('/', authMiddleware.authMiddleware, transactionController
 */
 transactionRoutes.post('/system/initial-funds', authMiddleware.authSystemUserMiddleware, transactionController.createinitialFundsTransaction)
 
+
+
 module.exports = transactionRoutes
